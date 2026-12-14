@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom Gen 3 · AI Agent XAUUSD</title>
+<style>
+:root{--bg:#050807;--panel:#0b1210;--line:#18332a;--g:#2ee6a6;--r:#ff6b5e;--t:#d9efe6;--m:#7c9a8d;--y:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+.mono{font-family:"Cascadia Mono",Consolas,monospace}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:20px;letter-spacing:.5px}
+h1 small{display:block;font-size:12px;color:var(--m);font-weight:400}
+.live{background:#3a0f0c;color:var(--r);border:1px solid #6b2019;border-radius:4px;padding:1px 8px;font-size:12px;margin-left:8px}
+#price{font-size:34px;font-weight:700;color:var(--g)}
+#price.dn{color:var(--r)}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:16px;padding:16px 20px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:15px;color:var(--g)}
+#cv{width:100%;height:330px;display:block;background:#070d0b;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+label{color:var(--m);font-size:12px}
+input,select,button{background:#0e1a16;color:var(--t);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit}
+input{flex:1;min-width:120px}
+button{cursor:pointer;background:var(--g);color:#032016;font-weight:700;border:0}
+button.sec{background:#12241d;color:var(--t);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+/* kantor agent */
+#office{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.ag{position:relative;padding-top:64px;text-align:center}
+.bub{position:absolute;top:0;left:0;right:0;background:#fff;color:#04140e;border:2px solid var(--g);border-radius:8px;padding:4px 6px;font-size:11px;line-height:1.3;min-height:52px;overflow:hidden}
+.px{width:34px;height:44px;margin:8px auto 4px;position:relative;image-rendering:pixelated}
+.px i{position:absolute;display:block}
+.px .h{left:7px;top:0;width:20px;height:16px;background:#e7b48a}
+.px .hr{left:5px;top:-4px;width:24px;height:8px}
+.px .b{left:3px;top:17px;width:28px;height:20px}
+.px .e{left:11px;top:6px;width:3px;height:3px;background:#111;box-shadow:9px 0 #111}
+.ag.talk .px{animation:bob .5s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.ag.talk .px{animation:none}}
+.ag b{font-size:11px;color:var(--g)}
+#sig .big{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tag{font-size:24px;font-weight:800;padding:6px 18px;border-radius:8px;color:#1a0503}
+.BUY{background:var(--g)}.SELL{background:#ff7a6e}.WAIT{background:var(--y)}
+.pips{font-size:26px;font-weight:700}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lv div span{display:block;font-size:11px;color:var(--m)}
+.lv div{font-size:18px}
+#why{margin-top:10px;color:var(--m);font-size:13px}
+.pick{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.pick p{margin:2px 0 0;color:var(--m);font-size:12px}
+#log{max-height:150px;overflow:auto;font-size:12px;color:var(--m)}
+.err{color:var(--r)}
+.note{font-size:11px;color:var(--m)}
+</style>
+</head>
+<body>
+<header>
+  <h1>PHANTOM GEN 3<span class="live mono">LIVE</span><small>Kantor AI Agent · XAUUSD · bekerja 24 jam</small></h1>
+  <div><div id="price" class="mono">—</div><div class="note mono" id="clock"></div></div>
+</header>
+
+<main>
+<section>
+  <div class="card">
+    <div class="row">
+      <h2 style="margin:0">Grafik XAUUSD (realtime)</h2>
+      <select id="tf" aria-label="Timeframe"><option>1m</option><option selected>5m</option><option>15m</option><option>1h</option><option>4h</option></select>
+      <span class="note" id="feed">menghubungkan…</span>
+    </div>
+    <canvas id="cv"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Kantor agent</h2>
+    <div id="office"></div>
+  </div>
+
+  <div class="card">
+    <h2>Pilih saham (AI)</h2>
+    <div class="row">
+      <input id="tick" value="AAPL,NVDA,MSFT,TSLA,AMZN,GOOGL" aria-label="Daftar ticker">
+      <input id="fkey" type="password" placeholder="Finnhub API key (gratis)" aria-label="Finnhub key">
+      <button id="bStock">Analisis saham</button>
+    </div>
+    <div id="picks" class="note">Isi kunci Finnhub lalu tekan Analisis saham.</div>
+  </div>
+</section>
+
+<aside>
+  <div class="card" id="sig">
+    <h2>Sinyal posisi</h2>
+    <div class="big"><span class="tag WAIT" id="act">WAIT</span><span class="pips mono" id="pips">0.0 pips</span></div>
+    <div class="note" id="state">Belum ada analisis. Tekan Analisis sekarang.</div>
+    <div class="lv mono">
+      <div><span>ENTRY</span><b id="e">—</b></div><div><span>SL</span><b id="sl" style="color:var(--r)">—</b></div>
+      <div><span>TP1 (1R)</span><b id="t1" style="color:var(--g)">—</b></div><div><span>TP2 (likuiditas)</span><b id="t2" style="color:var(--g)">—</b></div>
+    </div>
+    <div class="note" style="margin-top:8px">Keyakinan: <b id="conf">—</b></div>
+    <div id="why"></div>
+  </div>
+
+  <div class="card">
+    <h2>Pengaturan AI</h2>
+    <div class="row">
+      <select id="prov" aria-label="Penyedia AI">
+        <option value="groq">Groq (gratis, cepat)</option>
+        <option value="gemini">Google Gemini (gratis)</option>
+        <option value="openrouter">OpenRouter (model :free)</option>
+      </select>
+      <input id="model" aria-label="Nama model">
+    </div>
+    <div class="row"><input id="key" type="password" placeholder="API key AI" aria-label="API key AI"></div>
+    <div class="row">
+      <button id="bGo">Analisis sekarang</button>
+      <label><input type="checkbox" id="auto" style="flex:none;min-width:0"> Otomatis tiap</label>
+      <select id="every"><option value="5">5 mnt</option><option value="15" selected>15 mnt</option><option value="30">30 mnt</option></select>
+    </div>
+    <div class="note">Kunci disimpan hanya di browser Anda (localStorage). Dapatkan kunci gratis: console.groq.com, aistudio.google.com, openrouter.ai.</div>
+  </div>
+
+  <div class="card"><h2>Log</h2><div id="log" class="mono"></div></div>
+  <p class="note">Data harga memakai PAXG/USDT dari Binance (token emas yang mengikuti harga XAUUSD, selisih kecil dengan spot broker). Ini alat bantu analisis, bukan saran keuangan. Anda bukan dijamin untung; uji di akun demo dulu.</p>
+</aside>
+</main>
+
+<script>
+const $=s=>document.querySelector(s), PIP=0.1;
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const MODELS={groq:'llama-3.3-70b-versatile',gemini:'gemini-2.5-flash',openrouter:'meta-llama/llama-3.3-70b-instruct:free'};
+let candles=[],ws,sig=null,timer=null,prevPrice=0;
+
+/* ---------- UI dasar ---------- */
+const AG=[['Analis Makro','#4a5de0','#2b2b2b','macro'],['Analis Teknikal','#2fae7a','#6a3d1e','tek'],['Manajer Risiko','#d9a33a','#aaa','risk'],['Eksekutor','#1b2a4a','#222','exe']];
+$('#office').innerHTML=AG.map(a=>`<div class="ag" id="ag-${a[3]}"><div class="bub">Menunggu data…</div><div class="px"><i class="hr" style="background:${a[2]}"></i><i class="h"></i><i class="e"></i><i class="b" style="background:${a[1]}"></i></div><b>${a[0]}</b></div>`).join('');
+function say(id,t){const el=$('#ag-'+id);if(!el)return;el.querySelector('.bub').textContent=t||'…';el.classList.add('talk');setTimeout(()=>el.classList.remove('talk'),4000)}
+function log(m,err){const d=document.createElement('div');if(err)d.className='err';d.textContent=new Date().toLocaleTimeString('id-ID')+'  '+m;$('#log').prepend(d)}
+setInterval(()=>$('#clock').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false})+' WIB/lokal',1000);
+['prov','model','key','fkey','tick','tf'].forEach(i=>{const el=$('#'+i);const v=store.get('pg3_'+i,'');if(v)el.value=v;el.addEventListener('change',()=>{store.set('pg3_'+i,el.value);if(i==='prov'){$('#model').value=MODELS[el.value];store.set('pg3_model',$('#model').value)}if(i==='tf')connect()})});
+if(!$('#model').value)$('#model').value=MODELS[$('#prov').value];
+
+/* ---------- Data realtime (Binance PAXG/USDT) ---------- */
+async function connect(){
+  const tf=$('#tf').value; if(ws){ws.onclose=null;ws.close()}
+  try{
+    const r=await fetch(`https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=${tf}&limit=200`);
+    const j=await r.json();candles=j.map(k=>({t:k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]}));tick();
+  }catch(e){log('Gagal mengambil data harga: '+e.message,1)}
+  ws=new WebSocket(`wss://stream.binance.com:9443/ws/paxgusdt@kline_${tf}`);
+  ws.onopen=()=>$('#feed').textContent='● terhubung';
+  ws.onclose=()=>{$('#feed').textContent='terputus, mencoba lagi…';setTimeout(connect,3000)};
+  ws.onmessage=m=>{const k=JSON.parse(m.data).k;const c={t:k.t,o:+k.o,h:+k.h,l:+k.l,c:+k.c};const L=candles[candles.length-1];
+    if(L&&L.t===c.t)candles[candles.length-1]=c;else candles.push(c);tick()};
+}
+function tick(){
+  const p=candles[candles.length-1].c;const el=$('#price');el.textContent=p.toFixed(2);el.classList.toggle('dn',p<prevPrice);prevPrice=p;
+  track(p);draw();
+}
+
+/* ---------- Indikator ---------- */
+const ema=(a,n)=>{const k=2/(n+1);return a.reduce((e,v,i)=>i?v*k+e*(1-k):v,a[0])};
+function rsi(c,n=14){let g=0,l=0;for(let i=c.length-n;i<c.length;i++){const d=c[i]-c[i-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)}
+function atr(n=14){let s=0;for(let i=candles.length-n;i<candles.length;i++){const k=candles[i],p=candles[i-1];s+=Math.max(k.h-k.l,Math.abs(k.h-p.c),Math.abs(k.l-p.c))}return s/n}
+function stats(){
+  const c=candles.map(k=>k.c),v=candles.slice(-60),L=c[c.length-1];
+  return {harga:+L.toFixed(2),ema20:+ema(c.slice(-60),20).toFixed(2),ema50:+ema(c,50).toFixed(2),rsi14:+rsi(c).toFixed(1),atr14:+atr().toFixed(2),
+    high60:Math.max(...v.map(k=>k.h)),low60:Math.min(...v.map(k=>k.l)),close_terakhir_30:c.slice(-30).map(x=>+x.toFixed(2))};
+}
+
+/* ---------- Pemanggilan AI ---------- */
+async function askAI(prompt){
+  const p=$('#prov').value,k=$('#key').value.trim(),m=$('#model').value.trim();
+  if(!k)throw new Error('Isi API key AI dulu.');
+  let r,j;
+  if(p==='gemini'){
+    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}})});
+    j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return j.candidates[0].content.parts[0].text;
+  }
+  const url=p==='groq'?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
+  const body={model:m,messages:[{role:'user',content:prompt}],temperature:.2};if(p==='groq')body.response_format={type:'json_object'};
+  r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify(body)});
+  j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);return j.choices[0].message.content;
+}
+const parse=t=>JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+
+/* ---------- Analisis XAUUSD ---------- */
+async function analyse(){
+  if(candles.length<60)return log('Data harga belum cukup.',1);
+  const b=$('#bGo');b.disabled=true;AG.forEach(a=>say(a[3],'Menganalisis…'));
+  const s=stats();
+  const prompt=`Kamu tim 4 agent trading XAUUSD: Analis Makro, Analis Teknikal, Manajer Risiko, Eksekutor. Timeframe ${$('#tf').value}.
+Data (harga mendekati XAUUSD): ${JSON.stringify(s)}.
+Aturan: SL minimal 1x ATR dan maksimal 2x ATR dari entry. TP1 = 1R (jarak sama dengan SL). TP2 = dekat level likuiditas (high60/low60). Jika tidak ada setup jelas atau RSI ekstrem melawan arah, pilih WAIT.
+Balas HANYA JSON bahasa Indonesia: {"action":"BUY|SELL|WAIT","entry":angka,"sl":angka,"tp1":angka,"tp2":angka,"confidence":0-100,"macro":"1 kalimat bias","teknikal":"1 kalimat","risiko":"1 kalimat","eksekusi":"kapan entry: sekarang / tunggu pullback ke harga berapa","alasan":"2 kalimat"}`;
+  try{
+    const d=parse(await askAI(prompt));
+    d.action=String(d.action).toUpperCase();
+    sig={action:d.action,entry:+d.entry||s.harga,sl:+d.sl,tp1:+d.tp1,tp2:+d.tp2,conf:d.confidence,time:Date.now(),done:null};
+    if(sig.action==='WAIT'||!isFinite(sig.sl)||!isFinite(sig.tp1)){sig.action='WAIT'}
+    say('macro',d.macro);say('tek',d.teknikal);say('risk',d.risiko);say('exe',d.eksekusi);
+    $('#act').textContent=sig.action;$('#act').className='tag '+sig.action;
+    const f=v=>sig.action==='WAIT'?'—':(+v).toFixed(2);
+    $('#e').textContent=f(sig.entry);$('#sl').textContent=f(sig.sl);$('#t1').textContent=f(sig.tp1);$('#t2').textContent=f(sig.tp2);
+    $('#conf').textContent=(d.confidence??'—')+'%';$('#why').textContent=d.alasan||'';
+    log(`Sinyal ${sig.action} @ ${sig.entry}`);track(s.harga);draw();
+  }catch(e){log('AI error: '+e.message,1);AG.forEach(a=>say(a[3],'Gagal. Cek key/model.'))}
+  b.disabled=false;
+}
+
+/* ---------- Pantau posisi ---------- */
+function track(p){
+  if(!sig||sig.action==='WAIT'){$('#pips').textContent='0.0 pips';return}
+  const dir=sig.action==='BUY'?1:-1;
+  if(!sig.done){
+    if(dir*(p-sig.sl)<=0)sig.done='SL kena';
+    else if(dir*(p-sig.tp2)>=0)sig.done='TP2 tercapai';
+  }
+  const pips=sig.done?(sig.done.startsWith('SL')?dir*(sig.sl-sig.entry):dir*(sig.tp2-sig.entry))/PIP:dir*(p-sig.entry)/PIP;
+  const el=$('#pips');el.textContent=(pips>=0?'+':'')+pips.toFixed(1)+' pips';el.style.color=pips>=0?'var(--g)':'var(--r)';
+  const tp1=dir*(p-sig.tp1)>=0;
+  $('#state').textContent=sig.done?sig.done+' · posisi selesai':(tp1?'TP1 tercapai · geser SL ke entry, menuju TP2':'Posisi berjalan · SL di luar zona · menuju TP1');
+}
+
+/* ---------- Grafik ---------- */
+function draw(){
+  const c=$('#cv'),dpr=devicePixelRatio||1,W=c.width=c.clientWidth*dpr,H=c.height=c.clientHeight*dpr,x=c.getContext('2d');
+  const v=candles.slice(-80);if(!v.length)return;
+  const lv=sig&&sig.action!=='WAIT'?[['ENTRY',sig.entry,'#d9efe6'],['SL',sig.sl,'#ff6b5e'],['TP1',sig.tp1,'#2ee6a6'],['TP2',sig.tp2,'#2ee6a6']].filter(l=>isFinite(l[1])):[];
+  let hi=Math.max(...v.map(k=>k.h),...lv.map(l=>l[1])),lo=Math.min(...v.map(k=>k.l),...lv.map(l=>l[1]));const pad=(hi-lo)*.06;hi+=pad;lo-=pad;
+  const Y=p=>H-(p-lo)/(hi-lo)*H,w=W/v.length;
+  v.forEach((k,i)=>{const up=k.c>=k.o;x.fillStyle=x.strokeStyle=up?'#2ee6a6':'#ff6b5e';x.lineWidth=dpr;x.beginPath();x.moveTo(i*w+w/2,Y(k.h));x.lineTo(i*w+w/2,Y(k.l));x.stroke();
+    x.fillRect(i*w+w*.18,Math.min(Y(k.o),Y(k.c)),w*.64,Math.max(2,Math.abs(Y(k.o)-Y(k.c))))});
+  x.font=`${11*dpr}px monospace`;
+  lv.forEach(l=>{x.strokeStyle=x.fillStyle=l[2];x.setLineDash([6*dpr,4*dpr]);x.beginPath();x.moveTo(0,Y(l[1]));x.lineTo(W,Y(l[1]));x.stroke();x.setLineDash([]);x.fillText(l[0]+' '+l[1].toFixed(2),6*dpr,Y(l[1])-4*dpr)});
+}
+addEventListener('resize',draw);
+
+/* ---------- Saham (Finnhub) ---------- */
+$('#bStock').onclick=async()=>{
+  const fk=$('#fkey').value.trim(),box=$('#picks');if(!fk)return box.textContent='Isi Finnhub API key dulu (finnhub.io, gratis).';
+  box.textContent='Mengambil kuotasi…';
+  try{
+    const syms=$('#tick').value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean).slice(0,10);
+    const q=await Promise.all(syms.map(async s=>{const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${s}&token=${fk}`);const j=await r.json();return{simbol:s,harga:j.c,ubah_persen:j.dp,high:j.h,low:j.l,buka:j.o,close_kemarin:j.pc}}));
+    box.textContent='AI sedang memilih…';
+    const d=parse(await askAI(`Kamu analis saham. Data kuotasi hari ini: ${JSON.stringify(q)}.
+Pilih saham terbaik untuk momentum jangka pendek dan beri peringkat. Balas HANYA JSON bahasa Indonesia: {"picks":[{"simbol":"","aksi":"BELI|TAHAN|HINDARI","skor":0-100,"alasan":"1 kalimat"}]} urut dari terbaik.`));
+    box.innerHTML=d.picks.map(p=>`<div class="pick"><div><b>${p.simbol}</b><p>${p.alasan}</p></div><div><b style="color:${p.aksi==='BELI'?'var(--g)':p.aksi==='HINDARI'?'var(--r)':'var(--y)'}">${p.aksi}</b><p>skor ${p.skor}</p></div></div>`).join('');
+  }catch(e){box.textContent='Gagal: '+e.message;log('Saham error: '+e.message,1)}
+};
+
+/* ---------- Kontrol ---------- */
+$('#bGo').onclick=analyse;
+$('#auto').onchange=e=>{clearInterval(timer);if(e.target.checked){analyse();timer=setInterval(analyse,+$('#every').value*60000);log('Mode otomatis aktif')}};
+$('#every').onchange=()=>{if($('#auto').checked){$('#auto').onchange({target:$('#auto')})}};
+connect();
+</script>
+</body>
+</html>

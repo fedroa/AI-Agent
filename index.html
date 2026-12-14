@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom Gen 3 · AI Agent XAUUSD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>PHANTOM GEN 3<span class="live mono">LIVE</span><small>Kantor AI Agent · XAUUSD · bekerja 24 jam</small></h1>
+  <div><div id="price" class="mono">—</div><div class="note mono" id="clock"></div></div>
+</header>
+
+<main>
+<section>
+  <div class="card">
+    <div class="row">
+      <h2 style="margin:0">Grafik XAUUSD (realtime)</h2>
+      <select id="tf" aria-label="Timeframe"><option>1m</option><option selected>5m</option><option>15m</option><option>1h</option><option>4h</option></select>
+      <span class="note" id="feed">menghubungkan…</span>
+    </div>
+    <canvas id="cv"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Kantor agent</h2>
+    <div id="office"></div>
+  </div>
+
+  <div class="card">
+    <h2>Pilih saham (AI)</h2>
+    <div class="row">
+      <input id="tick" value="AAPL,NVDA,MSFT,TSLA,AMZN,GOOGL" aria-label="Daftar ticker">
+      <input id="fkey" type="password" placeholder="Finnhub API key (gratis)" aria-label="Finnhub key">
+      <button id="bStock">Analisis saham</button>
+    </div>
+    <div id="picks" class="note">Isi kunci Finnhub lalu tekan Analisis saham.</div>
+  </div>
+</section>
+
+<aside>
+  <div class="card" id="sig">
+    <h2>Sinyal posisi</h2>
+    <div class="big"><span class="tag WAIT" id="act">WAIT</span><span class="pips mono" id="pips">0.0 pips</span></div>
+    <div class="note" id="state">Belum ada analisis. Tekan Analisis sekarang.</div>
+    <div class="lv mono">
+      <div><span>ENTRY</span><b id="e">—</b></div><div><span>SL</span><b id="sl" style="color:var(--r)">—</b></div>
+      <div><span>TP1 (1R)</span><b id="t1" style="color:var(--g)">—</b></div><div><span>TP2 (likuiditas)</span><b id="t2" style="color:var(--g)">—</b></div>
+    </div>
+    <div class="note" style="margin-top:8px">Keyakinan: <b id="conf">—</b></div>
+    <div id="why"></div>
+  </div>
+
+  <div class="card">
+    <h2>Pengaturan AI</h2>
+    <div class="row">
+      <select id="prov" aria-label="Penyedia AI">
+        <option value="groq">Groq (gratis, cepat)</option>
+        <option value="gemini">Google Gemini (gratis)</option>
+        <option value="openrouter">OpenRouter (model :free)</option>
+      </select>
+      <input id="model" aria-label="Nama model">
+    </div>
+    <div class="row"><input id="key" type="password" placeholder="API key AI" aria-label="API key AI"></div>
+    <div class="row">
+      <button id="bGo">Analisis sekarang</button>
+      <label><input type="checkbox" id="auto" style="flex:none;min-width:0"> Otomatis tiap</label>
+      <select id="every"><option value="5">5 mnt</option><option value="15" selected>15 mnt</option><option value="30">30 mnt</option></select>
+    </div>
+    <div class="note">Kunci disimpan hanya di browser Anda (localStorage). Dapatkan kunci gratis: console.groq.com, aistudio.google.com, openrouter.ai.</div>
+  </div>
+
+  <div class="card"><h2>Log</h2><div id="log" class="mono"></div></div>
+  <p class="note">Data harga memakai PAXG/USDT dari Binance (token emas yang mengikuti harga XAUUSD, selisih kecil dengan spot broker). Ini alat bantu analisis, bukan saran keuangan. Anda bukan dijamin untung; uji di akun demo dulu.</p>
+</aside>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
